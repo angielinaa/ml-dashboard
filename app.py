@@ -1,4 +1,3 @@
-
 import streamlit as st
 
 from views import clustering, klasifikasi, regresi
@@ -227,6 +226,7 @@ def beranda():
 
 
 
+
 # ==============================
 # NAVIGATION
 # ==============================
@@ -260,24 +260,66 @@ def cabang(modul, awalan):
     ]
 
 
-menu = st.navigation({
+# Halaman Beranda
+halaman_beranda = st.Page(
+    beranda,
+    title="Beranda",
+    icon=":material/home:",
+    url_path="beranda",
+    default=True
+)
 
-    "BERANDA": [
-        st.Page(
-            beranda,
-            title="Beranda",
-            icon=":material/home:",
-            url_path="beranda",
-            default=True
-        )
+# Halaman setiap metode
+halaman_klasifikasi = cabang(klasifikasi, "klasifikasi")
+halaman_clustering = cabang(clustering, "clustering")
+halaman_regresi = cabang(regresi, "regresi")
+
+
+# Daftarkan semua halaman, tetapi sembunyikan navigasi bawaan
+menu = st.navigation(
+    [
+        halaman_beranda,
+        *halaman_klasifikasi,
+        *halaman_clustering,
+        *halaman_regresi
     ],
+    position="hidden"
+)
 
-    "KLASIFIKASI": cabang(klasifikasi, "klasifikasi"),
 
-    "CLUSTERING": cabang(clustering, "clustering"),
+# ==============================
+# CUSTOM SIDEBAR
+# ==============================
 
-    "REGRESI": cabang(regresi, "regresi")
+with st.sidebar:
 
-})
+    st.markdown("## ML Dashboard")
+    st.markdown("---")
 
+    # Beranda
+    st.page_link(
+        halaman_beranda,
+        label="Beranda",
+        icon=":material/home:"
+    )
+
+    st.markdown("")
+
+    # Klasifikasi
+    with st.expander("Klasifikasi", expanded=False):
+        for halaman in halaman_klasifikasi:
+            st.page_link(halaman)
+
+    # Clustering
+    with st.expander("Clustering", expanded=False):
+        for halaman in halaman_clustering:
+            st.page_link(halaman)
+
+    # Regresi
+    with st.expander("Regresi", expanded=False):
+        for halaman in halaman_regresi:
+            st.page_link(halaman)
+
+
+# Jalankan halaman aktif
 menu.run()
