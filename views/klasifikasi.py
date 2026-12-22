@@ -49,49 +49,222 @@ def tampilkan_metrik(metrik):
         kolom.metric(nama, f"{nilai:.2%}")
 
 
+
 def satu_data():
-    siapkan_halaman("Klasifikasi: Uji Satu Data")
+    siapkan_halaman("Klasifikasi")
+
+    st.markdown("""
+    <p style="color:#94A3B8; font-size:16px; margin-top:-12px;">
+        Prediksi risiko churn pelanggan e-commerce menggunakan model
+        Machine Learning yang telah dilatih.
+    </p>
+    """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
     paket, _ = muat_model()
+
+    st.subheader("Input Data")
+    st.caption("Unggah file CSV yang berisi data pelanggan untuk dianalisis.")
+
     data = unggah_csv(paket["fitur"], "kl_satu")
+
     if data is None:
         return
+
+    st.markdown("---")
+
+    st.subheader("Pilih Data Pelanggan")
     baris = pilih_baris(data, "kl_satu_baris")
+
+    st.markdown("---")
+
+    st.subheader("Hasil Analisis")
+
     peluang = paket["model"].predict_proba(siapkan(baris, paket))[0, 1]
-    st.subheader("Hasil prediksi")
-    st.metric("Prediksi", "Berisiko churn" if peluang > 0.5 else "Cenderung bertahan")
-    st.write(f"Skor churn dari model: **{peluang:.1%}**")
+
+    prediksi = "Berisiko Churn" if peluang > 0.5 else "Cenderung Bertahan"
+
+    with st.container(border=True):
+        st.markdown("**Hasil Prediksi Model**")
+
+        st.title(prediksi)
+
+        st.progress(float(peluang))
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.metric(
+                "Skor Churn",
+                f"{peluang:.1%}"
+            )
+
+        with col2:
+            st.metric(
+                "Skor Bertahan",
+                f"{1 - peluang:.1%}"
+            )
+
+        st.caption(
+            "Prediksi menggunakan threshold 50%. "
+            "Skor menunjukkan probabilitas churn menurut model."
+        )
+
     if "Churned" in baris.columns and baris["Churned"].iloc[0] in (0, 1):
+
         asli = int(baris["Churned"].iloc[0])
         cocok = (peluang > 0.5) == bool(asli)
-        st.write(f"Label asli di file: **{LABEL[asli]}**. Prediksi model {'sesuai' if cocok else 'berbeda'}.")
+
+        st.markdown("---")
+        st.subheader("Perbandingan dengan Label Asli")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.metric("Label Aktual", LABEL[asli])
+
+        with col2:
+            st.metric(
+                "Kesesuaian Prediksi",
+                "Sesuai" if cocok else "Tidak Sesuai"
+            )
+
 
 
 def banyak_data():
-    siapkan_halaman("Klasifikasi: Uji Banyak Data (CSV)")
+    siapkan_halaman("Klasifikasi: Uji Banyak Data")
+
+    st.markdown("""
+    <p style="color:#94A3B8; font-size:16px; margin-top:-12px;">
+        Analisis risiko churn beberapa pelanggan sekaligus
+        menggunakan file CSV.
+    </p>
+    """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
     paket, _ = muat_model()
+
+    # INPUT DATA
+    st.subheader("Input Data")
+    st.caption(
+        "Unggah file CSV yang berisi data pelanggan "
+        "yang ingin diprediksi oleh model."
+    )
+
     data = unggah_csv(paket["fitur"], "kl_banyak")
+
     if data is None:
         return
+
+    st.markdown("---")
+
+    # PROSES PREDIKSI
+    st.subheader("Hasil Prediksi")
+
     X = siapkan(data, paket)
     pred = paket["model"].predict(X)
+
     hasil = data.copy()
     hasil["Prediksi"] = np.take(LABEL, pred)
     hasil["Skor_Churn"] = paket["model"].predict_proba(X)[:, 1].round(4)
 
-    a, b = st.columns(2)
-    a.metric("Diprediksi churn", f"{int(pred.sum()):,}")
-    b.metric("Diprediksi bertahan", f"{int((pred == 0).sum()):,}")
+    jumlah_churn = int(pred.sum())
+    jumlah_bertahan = int((pred == 0).sum())
+    total = len(pred)
 
-    # Kalau file punya label asli, kinerja pada data ini ikut dihitung
+    # RINGKASAN HASIL
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        with st.container(border=True):
+            st.metric("Total Pelanggan", f"{total:,}")
+
+    with col2:
+        with st.container(border=True):
+            st.metric(
+                "Diprediksi Churn",
+                f"{jumlah_churn:,}",
+                delta=f"{jumlah_churn / total:.1%} dari total",
+                delta_color="inverse"
+            )
+
+    with col3:
+        with st.container(border=True):
+            st.metric(
+                "Diprediksi Bertahan",
+                f"{jumlah_bertahan:,}",
+                delta=f"{jumlah_bertahan / total:.1%} dari total"
+            )
+
+    # DISTRIBUSI PREDIKSI
+    st.subheader("Distribusi Hasil Prediksi")
+
+    distribusi = pd.DataFrame({
+        "Status": ["Bertahan", "Churn"],
+        "Jumlah": [jumlah_bertahan, jumlah_churn]
+    })
+
+    fig = px.pie(
+        distribusi,
+        names="Status",
+        values="Jumlah",
+        hole=0.55,
+        color="Status",
+        color_discrete_map={
+            "Bertahan": "#3B82F6",
+            "Churn": "#F97316"
+        }
+    )
+
+    fig.update_traces(
+        textposition="inside",
+        textinfo="percent+label"
+    )
+
+    fig.update_layout(
+        showlegend=False,
+        margin=dict(t=20, b=20, l=20, r=20),
+        height=350
+    )
+
+    tampilkan_grafik(fig)
+
+    # EVALUASI JIKA LABEL ASLI TERSEDIA
     if "Churned" in data.columns and data["Churned"].isin([0, 1]).all():
         y = data["Churned"].astype(int)
-        st.subheader("Kinerja pada data yang diupload")
-        tampilkan_metrik({"Accuracy": accuracy_score(y, pred),
-                          "Precision": precision_score(y, pred, zero_division=0),
-                          "Recall": recall_score(y, pred, zero_division=0),
-                          "F1-score": f1_score(y, pred, zero_division=0)})
-        grafik_cm(confusion_matrix(y, pred, labels=[0, 1]))
+
+        st.markdown("---")
+        st.subheader("Evaluasi Model pada Data yang Diupload")
+
+        st.caption(
+            "Metrik berikut dihitung dengan membandingkan "
+            "hasil prediksi dan label aktual dalam file CSV."
+        )
+
+        tampilkan_metrik({
+            "Accuracy": accuracy_score(y, pred),
+            "Precision": precision_score(y, pred, zero_division=0),
+            "Recall": recall_score(y, pred, zero_division=0),
+            "F1-score": f1_score(y, pred, zero_division=0)
+        })
+
+        with st.container(border=True):
+            st.markdown("**Confusion Matrix**")
+            grafik_cm(confusion_matrix(y, pred, labels=[0, 1]))
+
+    # TABEL HASIL
+    st.markdown("---")
+    st.subheader("Detail Hasil Prediksi")
+
+    st.caption(
+        "Berikut hasil prediksi setiap pelanggan. "
+        "Data lengkap dapat diunduh dalam format CSV."
+    )
+
     tampilkan_hasil(hasil, "hasil_klasifikasi.csv")
+
 
 
 def kinerja():
