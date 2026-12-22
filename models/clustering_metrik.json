@@ -1,0 +1,51 @@
+{
+  "metrik": {
+    "Silhouette": 0.4993,
+    "Davies-Bouldin": 0.6972,
+    "Calinski-Harabasz": 7034.0
+  },
+  "perbandingan": [
+    {
+      "k": 2,
+      "Silhouette": 0.6456,
+      "Davies-Bouldin": 0.9439,
+      "Calinski-Harabasz": 5098.6
+    },
+    {
+      "k": 3,
+      "Silhouette": 0.6308,
+      "Davies-Bouldin": 0.7202,
+      "Calinski-Harabasz": 6138.8
+    },
+    {
+      "k": 4,
+      "Silhouette": 0.6367,
+      "Davies-Bouldin": 0.6902,
+      "Calinski-Harabasz": 6639.0
+    },
+    {
+      "k": 5,
+      "Silhouette": 0.4993,
+      "Davies-Bouldin": 0.6972,
+      "Calinski-Harabasz": 7034.0
+    },
+    {
+      "k": 6,
+      "Silhouette": 0.5189,
+      "Davies-Bouldin": 0.7095,
+      "Calinski-Harabasz": 7461.1
+    },
+    {
+      "k": 7,
+      "Silhouette": 0.4738,
+      "Davies-Bouldin": 0.7463,
+      "Calinski-Harabasz": 7740.3
+    },
+    {
+      "k": 8,
+      "Silhouette": 0.466,
+      "Davies-Bouldin": 0.7548,
+      "Calinski-Harabasz": 7579.9
+    }
+  ]
+}
