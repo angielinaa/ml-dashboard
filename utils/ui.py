@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTOH = "https://github.com/viscaayu97gmailcom-ai/ml-dashboard/tree/main/contoh"
+CONTOH = "https://github.com/angielinaa/ml-dashboard/tree/main/contoh"
 
 # Tema terang/gelap memakai menu bawaan Streamlit (pojok kanan atas).
 # CSS di bawah hanya merapikan tampilan agar tanpa tombol.

@@ -9,20 +9,59 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+
+# ==============================
+# THEME SETTINGS
+# ==============================
+
+light_mode = st.sidebar.toggle(
+    "Light Mode",
+    value=False,
+    help="Aktifkan untuk menggunakan tampilan terang."
+)
+
+if light_mode:
+    theme = {
+        "bg": "#F1F5F9",
+        "sidebar": "#FFFFFF",
+        "text": "#1E293B",
+        "muted": "#475569",
+        "card": "#FFFFFF",
+        "border": "#CBD5E1",
+        "hero1": "#DBEAFE",
+        "hero2": "#CCFBF1",
+        "hero_text": "#0F172A",
+        "accent": "#0F766E",
+        "hover": "#E0F2FE",
+    }
+else:
+    theme = {
+        "bg": "#0F172A",
+        "sidebar": "#111827",
+        "text": "#E2E8F0",
+        "muted": "#94A3B8",
+        "card": "#1E293B",
+        "border": "#334155",
+        "hero1": "#1E3A5F",
+        "hero2": "#134E4A",
+        "hero_text": "#F8FAFC",
+        "accent": "#2DD4BF",
+        "hover": "#263B50",
+    }
+
+
 # ==============================
 # CUSTOM CSS
 # ==============================
 
-st.markdown("""
+css = """
 <style>
 
-/* Main background */
 .stApp {
-    background: #0B1120;
-    color: #E2E8F0;
+    background: __BG__;
+    color: __TEXT__;
 }
 
-/* Main content */
 .block-container {
     padding: 2.5rem 3rem;
     max-width: 1500px;
@@ -30,52 +69,52 @@ st.markdown("""
 
 /* Sidebar */
 [data-testid="stSidebar"] {
-    background: #111827;
-    border-right: 1px solid #263449;
+    background: __SIDEBAR__;
+    border-right: 1px solid __BORDER__;
 }
 
-[data-testid="stSidebar"] h1 {
-    color: #F8FAFC;
-    font-size: 24px;
-    font-weight: 800;
+[data-testid="stSidebar"] * {
+    color: __TEXT__;
 }
 
-/* Sidebar navigation */
-[data-testid="stSidebarNav"] {
-    padding-top: 1rem;
+/* Sidebar menu */
+[data-testid="stSidebar"] [data-testid="stExpander"] {
+    background: __CARD__;
+    border: 1px solid __BORDER__;
+    border-radius: 12px;
+    margin-bottom: 10px;
 }
 
-[data-testid="stSidebarNav"] a {
+[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover {
+    background: __HOVER__;
     border-radius: 10px;
-    margin: 4px 0;
-    padding: 10px 14px;
 }
 
-[data-testid="stSidebarNav"] a:hover {
-    background: #263449;
+[data-testid="stSidebar"] a {
+    border-radius: 8px;
 }
 
 /* Headings */
 h1, h2, h3 {
-    color: #F8FAFC !important;
+    color: __TEXT__ !important;
 }
 
 /* Paragraph */
 p {
-    color: #CBD5E1;
+    color: __MUTED__;
 }
 
-/* Hero section */
+/* Hero */
 .hero {
     padding: 38px;
     border-radius: 20px;
-    background: linear-gradient(120deg, #172554, #312E81, #4C1D95);
-    border: 1px solid #4338CA;
+    background: linear-gradient(120deg, __HERO1__, __HERO2__);
+    border: 1px solid __ACCENT__;
     margin-bottom: 30px;
 }
 
 .hero-label {
-    color: #C4B5FD;
+    color: __ACCENT__;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -83,21 +122,21 @@ p {
 }
 
 .hero h1 {
-    color: white !important;
+    color: __HERO_TEXT__ !important;
     font-size: 38px;
     margin: 12px 0;
 }
 
 .hero p {
-    color: #DDD6FE;
+    color: __HERO_TEXT__;
     font-size: 16px;
     line-height: 1.7;
 }
 
 /* Feature cards */
 .feature-card {
-    background: #172033;
-    border: 1px solid #293750;
+    background: __CARD__;
+    border: 1px solid __BORDER__;
     border-radius: 16px;
     padding: 24px;
     min-height: 210px;
@@ -105,13 +144,8 @@ p {
 }
 
 .feature-card:hover {
-    border-color: #818CF8;
+    border-color: __ACCENT__;
     transform: translateY(-3px);
-}
-
-.feature-icon {
-    font-size: 30px;
-    margin-bottom: 14px;
 }
 
 .feature-card h3 {
@@ -120,16 +154,16 @@ p {
 }
 
 .feature-card p {
-    color: #94A3B8;
+    color: __MUTED__;
     font-size: 14px;
     line-height: 1.6;
 }
 
 /* Info box */
 .info-box {
-    background: #172033;
-    border: 1px solid #293750;
-    border-left: 4px solid #818CF8;
+    background: __CARD__;
+    border: 1px solid __BORDER__;
+    border-left: 4px solid __ACCENT__;
     padding: 18px 22px;
     border-radius: 10px;
     margin-top: 24px;
@@ -137,17 +171,118 @@ p {
 
 .info-box p {
     margin: 0;
-    color: #CBD5E1;
+    color: __TEXT__;
 }
 
-/* Divider */
 hr {
-    border-color: #293750;
+    border-color: __BORDER__;
 }
+
+
+/* ==============================
+   STREAMLIT COMPONENT FIX
+============================== */
+
+/* Expander sidebar */
+[data-testid="stSidebar"] [data-testid="stExpander"] summary {
+    background: __CARD__ !important;
+    color: __TEXT__ !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stExpander"] summary p,
+[data-testid="stSidebar"] [data-testid="stExpander"] summary span {
+    color: __TEXT__ !important;
+    font-weight: 600;
+}
+
+/* Sidebar links */
+[data-testid="stSidebar"] a,
+[data-testid="stSidebar"] a p {
+    color: __TEXT__ !important;
+}
+
+/* Main text */
+.stMarkdown p,
+.stCaption,
+label,
+[data-testid="stWidgetLabel"] p {
+    color: __TEXT__ !important;
+}
+
+/* File uploader */
+[data-testid="stFileUploader"] section {
+    background: __CARD__ !important;
+    border: 1px solid __BORDER__ !important;
+}
+
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploader"] section * {
+    color: __TEXT__ !important;
+}
+
+/* Input fields */
+.stTextInput input,
+.stNumberInput input,
+.stSelectbox div[data-baseweb="select"] {
+    background: __CARD__ !important;
+    color: __TEXT__ !important;
+    border-color: __BORDER__ !important;
+}
+
+/* Buttons */
+.stButton button {
+    background: __CARD__;
+    color: __TEXT__;
+    border: 1px solid __BORDER__;
+}
+
+.stButton button:hover {
+    border-color: __ACCENT__;
+    color: __ACCENT__;
+}
+
+/* Dataframe and tables */
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    color: __TEXT__;
+}
+
+
+
+/* ==============================
+   FIX FILE CHIP TEXT
+============================== */
+
+/* Nama file */
+[data-testid="stFileChipName"],
+[data-testid="stFileChipName"] div {
+    color: __TEXT__ !important;
+    opacity: 1 !important;
+    -webkit-text-fill-color: __TEXT__ !important;
+}
+
+/* Ukuran file */
+[data-testid="stFileChipSize"],
+[data-testid="stFileChipSize"] * {
+    color: __MUTED__ !important;
+    opacity: 1 !important;
+    -webkit-text-fill-color: __MUTED__ !important;
+}
+
+/* Background file chip */
+[data-testid="stFileChip"] {
+    background: __CARD__ !important;
+    border: 1px solid __BORDER__ !important;
+}
+
 
 </style>
-""", unsafe_allow_html=True)
+"""
 
+for key, value in theme.items():
+    css = css.replace(f"__{key.upper()}__", value)
+
+st.markdown(css, unsafe_allow_html=True)
 
 # ==============================
 # BERANDA
